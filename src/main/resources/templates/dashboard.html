@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<nav th:replace="~{layout :: navbar}"></nav>
+
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Panel Principal</h1>
+            <p class="text-muted mb-0">
+                Bienvenido(a), <span class="fw-semibold text-primary" th:text="${currentUser.nombreCompleto}">Usuario</span>
+                (<span th:text="${currentUser.role.descripcion}">Rol</span>)
+            </p>
+        </div>
+        <div sec:authorize="hasAuthority('TICKET_CREATE')">
+            <a th:href="@{/tickets/new}" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-1"></i> Nuevo Tiquete
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card p-3 bg-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Total Tiquetes</div>
+                        <div class="h3 fw-bold mb-0" th:text="${totalTickets}">0</div>
+                    </div>
+                    <i class="bi bi-ticket-perforated fs-1 text-primary"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-3 bg-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Abiertos</div>
+                        <div class="h3 fw-bold text-info mb-0" th:text="${abiertos}">0</div>
+                    </div>
+                    <i class="bi bi-folder-symlink fs-1 text-info"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-3 bg-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">En Proceso</div>
+                        <div class="h3 fw-bold text-warning mb-0" th:text="${enProceso}">0</div>
+                    </div>
+                    <i class="bi bi-hourglass-split fs-1 text-warning"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-3 bg-white border-danger">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-danger small fw-semibold">Críticos y Altos Pendientes</div>
+                        <div class="h3 fw-bold text-danger mb-0" th:text="${criticos}">0</div>
+                    </div>
+                    <i class="bi bi-exclamation-triangle fs-1 text-danger"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card p-4 bg-white mb-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-check2-square text-success me-2"></i>Políticas de Atención de Soporte</h5>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="border rounded p-3 h-100 bg-light">
+                    <h6 class="fw-bold text-primary mb-1">Cierre Definitivo</h6>
+                    <p class="small text-muted mb-0">Un tiquete en estado <strong>Cerrado</strong> queda bloqueado y no puede reabrirse ni editarse.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="border rounded p-3 h-100 bg-light">
+                    <h6 class="fw-bold text-primary mb-1">Documentación de Solución</h6>
+                    <p class="small text-muted mb-0">Para marcar un tiquete como <strong>Resuelto</strong> es obligatorio registrar un comentario de solución.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="border rounded p-3 h-100 bg-light">
+                    <h6 class="fw-bold text-primary mb-1">Capacidad por Agente</h6>
+                    <p class="small text-muted mb-0">Cada agente de soporte puede atender como máximo <strong>5 tiquetes en proceso</strong> al mismo tiempo.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>
