@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<nav th:replace="~{layout :: navbar}"></nav>
+
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1 text-danger"><i class="bi bi-exclamation-triangle-fill"></i> Reporte de Tiquetes Críticos Pendientes</h1>
+            <p class="text-muted mb-0">Incidencias de prioridad Alta o Crítica que aún no han sido resueltas</p>
+        </div>
+        <a th:href="@{/dashboard}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Volver</a>
+    </div>
+
+    <div class="card p-3 bg-white border-danger border-opacity-25 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Código</th>
+                        <th>Solicitante</th>
+                        <th>Asunto</th>
+                        <th>Prioridad</th>
+                        <th>Estado Actual</th>
+                        <th>Agente Asignado</th>
+                        <th>Fecha de Reporte</th>
+                        <th class="text-end">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="t : ${ticketsCriticos}">
+                        <td><strong class="text-danger" th:text="${t.codigo}">TCK-001</strong></td>
+                        <td th:text="${t.solicitante}">Solicitante</td>
+                        <td class="fw-semibold" th:text="${t.asunto}">Asunto</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${t.prioridad.name() == 'CRITICA' ? 'badge-critica' : 'badge-alta'}"
+                                  th:text="${t.prioridad.label}">Prioridad</span>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${t.estado.name() == 'EN_PROCESO' ? 'bg-warning text-dark' : 'bg-primary'}"
+                                  th:text="${t.estado.label}">Estado</span>
+                        </td>
+                        <td>
+                            <span th:if="${t.agenteAsignado != null}" class="text-muted small" th:text="${t.agenteAsignado.nombreCompleto}">Agente</span>
+                            <span th:if="${t.agenteAsignado == null}" class="badge bg-danger">Sin asignar</span>
+                        </td>
+                        <td class="small text-muted" th:text="${#temporals.format(t.fechaCreacion, 'dd/MM/yyyy HH:mm')}">Fecha</td>
+                        <td class="text-end">
+                            <a th:href="@{/tickets/{id}(id=${t.id})}" class="btn btn-sm btn-danger">
+                                Ver Tiquete
+                            </a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(ticketsCriticos)}">
+                        <td colspan="8" class="text-center py-4 text-success fw-semibold">
+                            <i class="bi bi-check-circle-fill me-1"></i> No hay tiquetes críticos pendientes de resolver.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

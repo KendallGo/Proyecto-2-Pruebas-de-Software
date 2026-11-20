@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<nav th:replace="~{layout :: navbar}"></nav>
+
+<div class="container my-4">
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i> <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-octagon-fill me-2"></i> <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex align-items-center">
+            <a th:href="@{/tickets}" class="btn btn-outline-secondary btn-sm me-3"><i class="bi bi-arrow-left"></i> Volver</a>
+            <div>
+                <h1 class="h3 fw-bold mb-0">
+                    <span th:text="${ticket.codigo}">TCK-001</span>: <span th:text="${ticket.asunto}">Asunto</span>
+                </h1>
+                <span class="small text-muted">
+                    Creado por <strong th:text="${ticket.creadoPor != null ? ticket.creadoPor.nombreCompleto : 'Sistema'}">Usuario</strong>
+                    el <span th:text="${#temporals.format(ticket.fechaCreacion, 'dd/MM/yyyy HH:mm')}">Fecha</span>
+                </span>
+            </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge fs-6"
+                  th:classappend="${ticket.prioridad.name() == 'CRITICA' ? 'badge-critica' : (ticket.prioridad.name() == 'ALTA' ? 'badge-alta' : (ticket.prioridad.name() == 'MEDIA' ? 'badge-media' : 'badge-baja'))}"
+                  th:text="${ticket.prioridad.label}">Prioridad</span>
+            <span class="badge fs-6"
+                  th:classappend="${ticket.estado.name() == 'CERRADO' ? 'bg-secondary' : (ticket.estado.name() == 'RESUELTO' ? 'bg-success' : (ticket.estado.name() == 'EN_PROCESO' ? 'bg-warning text-dark' : 'bg-primary'))}"
+                  th:text="${ticket.estado.label}">Estado</span>
+            <a th:if="${ticket.estado.name() != 'CERRADO'}"
+               sec:authorize="hasAuthority('TICKET_EDIT')"
+               th:href="@{/tickets/{id}/edit(id=${ticket.id})}"
+               class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-pencil me-1"></i> Editar
+            </a>
+            <form th:if="${ticket.estado.name() != 'CERRADO'}"
+                  sec:authorize="hasAuthority('TICKET_DELETE')"
+                  th:action="@{/tickets/{id}/delete(id=${ticket.id})}"
+                  method="post"
+                  class="d-inline">
+                <button type="submit"
+                        class="btn btn-sm btn-outline-danger"
+                        data-confirm="¿Seguro que desea eliminar este tiquete?">
+                    <i class="bi bi-trash me-1"></i> Eliminar
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card p-4 bg-white mb-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-file-text text-primary me-2"></i>Descripción del Incidente</h5>
+                <div class="p-3 bg-light rounded border ticket-pre" th:text="${ticket.descripcion}">
+                    Detalle del problema...
+                </div>
+
+                <div class="mt-4 row g-2 small text-muted">
+                    <div class="col-sm-6">
+                        <strong>Solicitante:</strong> <span th:text="${ticket.solicitante}">Nombre</span>
+                    </div>
+                    <div class="col-sm-6">
+                        <strong>Última actualización:</strong>
+                        <span th:text="${#temporals.format(ticket.fechaActualizacion, 'dd/MM/yyyy HH:mm')}">Fecha</span>
+                        <span th:if="${ticket.ultimoCambioPor != null}">
+                            por <strong th:text="${ticket.ultimoCambioPor}">usuario</strong>
+                        </span>
+                    </div>
+                    <div class="col-sm-6" th:if="${ticket.fechaCierre != null}">
+                        <strong>Fecha de cierre:</strong>
+                        <span th:text="${#temporals.format(ticket.fechaCierre, 'dd/MM/yyyy HH:mm')}">Fecha cierre</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card p-4 bg-white">
+                <h5 class="fw-bold mb-3"><i class="bi bi-chat-left-dots text-primary me-2"></i>Comentarios y Soluciones</h5>
+
+                <div class="timeline mb-4">
+                    <div th:each="c : ${ticket.comentarios}" class="mb-3 p-3 rounded border"
+                         th:classappend="${c.esSolucion ? 'border-success bg-success bg-opacity-10' : 'bg-light'}">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <div>
+                                <strong class="text-dark" th:text="${c.autor.nombreCompleto}">Autor</strong>
+                                <span th:if="${c.esSolucion}" class="badge bg-success ms-2"><i class="bi bi-check2-circle"></i> Solución</span>
+                            </div>
+                            <small class="text-muted" th:text="${#temporals.format(c.fechaCreacion, 'dd/MM/yyyy HH:mm')}">Fecha</small>
+                        </div>
+                        <p class="mb-0 text-secondary ticket-pre" th:text="${c.contenido}">Texto del comentario...</p>
+                    </div>
+                    <div th:if="${#lists.isEmpty(ticket.comentarios)}" class="text-muted small py-2">
+                        No hay comentarios registrados aún en este tiquete.
+                    </div>
+                </div>
+
+                <div th:if="${ticket.estado.name() != 'CERRADO'}" sec:authorize="hasAuthority('TICKET_EDIT')">
+                    <form th:action="@{/tickets/{id}/comment(id=${ticket.id})}" method="post">
+                        <div class="mb-3">
+                            <label for="contenido" class="form-label small fw-semibold text-muted">Nuevo Comentario</label>
+                            <textarea id="contenido" name="contenido" rows="3" maxlength="1500" class="form-control" placeholder="Escriba un comentario o seguimiento..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-sm btn-outline-primary"><i class="bi bi-send me-1"></i> Publicar Comentario</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div th:if="${ticket.estado.name() == 'CERRADO'}" class="alert alert-secondary mb-4">
+                <i class="bi bi-lock-fill me-1"></i> <strong>Tiquete Cerrado:</strong> No admite cambios de estado, edición, asignaciones ni nuevos comentarios.
+            </div>
+
+            <div class="card p-3 bg-white mb-4" th:if="${ticket.estado.name() != 'CERRADO'}" sec:authorize="hasAuthority('TICKET_EDIT')">
+                <h6 class="fw-bold mb-2"><i class="bi bi-person-check me-1"></i> Asignar Agente</h6>
+                <form th:action="@{/tickets/{id}/assign(id=${ticket.id})}" method="post">
+                    <div class="mb-2">
+                        <select name="agenteId" class="form-select form-select-sm" required>
+                            <option value="">-- Seleccionar Agente --</option>
+                            <option th:each="a : ${agentes}" th:value="${a.id}" th:text="${a.nombreCompleto}"
+                                    th:selected="${ticket.agenteAsignado != null && ticket.agenteAsignado.id == a.id}"></option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-primary w-100">Guardar Asignación</button>
+                </form>
+            </div>
+
+            <div class="card p-3 bg-white" th:if="${ticket.estado.name() != 'CERRADO'}" sec:authorize="hasAuthority('TICKET_EDIT')">
+                <h6 class="fw-bold mb-3"><i class="bi bi-arrow-repeat me-1"></i> Cambiar Estado</h6>
+
+                <form th:if="${ticket.estado.name() == 'ABIERTO'}" th:action="@{/tickets/{id}/status(id=${ticket.id})}" method="post" class="mb-2">
+                    <input type="hidden" name="estado" value="EN_PROCESO">
+                    <button type="submit" class="btn btn-warning w-100 btn-sm text-dark fw-semibold">
+                        <i class="bi bi-play-circle me-1"></i> Pasar a En Proceso
+                    </button>
+                </form>
+
+                <div th:if="${ticket.estado.name() == 'EN_PROCESO'}" class="border rounded p-2 mb-2 bg-light">
+                    <form th:action="@{/tickets/{id}/status(id=${ticket.id})}" method="post">
+                        <input type="hidden" name="estado" value="RESUELTO">
+                        <label for="comentarioSolucion" class="form-label small fw-semibold text-danger mb-1">
+                            * Comentario de Solución Obligatorio:
+                        </label>
+                        <textarea id="comentarioSolucion" name="comentarioSolucion" rows="2" maxlength="1500" class="form-control form-control-sm mb-2" placeholder="Detalle cómo se resolvió el incidente..." required></textarea>
+                        <button type="submit" class="btn btn-success w-100 btn-sm fw-semibold">
+                            <i class="bi bi-check-circle me-1"></i> Marcar como Resuelto
+                        </button>
+                    </form>
+                </div>
+
+                <form th:if="${ticket.estado.name() == 'RESUELTO'}" th:action="@{/tickets/{id}/status(id=${ticket.id})}" method="post">
+                    <input type="hidden" name="estado" value="CERRADO">
+                    <button type="submit" class="btn btn-secondary w-100 btn-sm"
+                            data-confirm="¿Seguro que desea cerrar este tiquete? Una vez cerrado no podrá reabrirse.">
+                        <i class="bi bi-lock me-1"></i> Cerrar Tiquete
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

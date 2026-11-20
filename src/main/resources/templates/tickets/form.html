@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<nav th:replace="~{layout :: navbar}"></nav>
+
+<div class="container my-4">
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-octagon-fill me-2"></i> <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="d-flex align-items-center mb-4">
+                <a th:href="${modoEdicion} ? @{/tickets/{id}(id=${ticket.id})} : @{/tickets}" class="btn btn-outline-secondary btn-sm me-3">
+                    <i class="bi bi-arrow-left"></i> Volver
+                </a>
+                <h1 class="h3 fw-bold mb-0" th:text="${modoEdicion} ? 'Editar Tiquete ' + ${ticket.codigo} : 'Crear Nuevo Tiquete'">
+                    Formulario de Tiquete
+                </h1>
+            </div>
+
+            <div class="card p-4 bg-white">
+                <form th:action="${modoEdicion} ? @{/tickets/{id}/edit(id=${ticket.id})} : @{/tickets/create}" method="post">
+                    <div class="mb-3">
+                        <label for="solicitante" class="form-label fw-semibold">Nombre del Solicitante *</label>
+                        <input type="text" id="solicitante" name="solicitante" class="form-control"
+                               th:value="${ticket.solicitante}" maxlength="120"
+                               placeholder="Ej. Ana Soto (Contabilidad)" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="asunto" class="form-label fw-semibold">Asunto del Problema *</label>
+                        <input type="text" id="asunto" name="asunto" class="form-control"
+                               th:value="${ticket.asunto}" maxlength="180"
+                               placeholder="Breve resumen del incidente" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="prioridad" class="form-label fw-semibold">Prioridad *</label>
+                        <select id="prioridad" name="prioridad" class="form-select" required>
+                            <option th:each="p : ${prioridades}" th:value="${p}" th:text="${p.label}"
+                                    th:selected="${ticket.prioridad != null && ticket.prioridad == p}"></option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="descripcion" class="form-label fw-semibold">Descripción Detallada *</label>
+                        <div class="alert alert-info py-2 small">
+                            <i class="bi bi-shield-lock me-1"></i> Información de soporte sujeta a control de acceso interno.
+                        </div>
+                        <textarea id="descripcion" name="descripcion" rows="5" class="form-control"
+                                  maxlength="2000" placeholder="Describa el problema detalladamente..."
+                                  th:text="${ticket.descripcion}" required></textarea>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a th:href="${modoEdicion} ? @{/tickets/{id}(id=${ticket.id})} : @{/tickets}" class="btn btn-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i>
+                            <span th:text="${modoEdicion} ? 'Actualizar Tiquete' : 'Guardar Tiquete'">Guardar</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>
