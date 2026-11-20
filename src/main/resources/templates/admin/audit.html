@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<nav th:replace="~{layout :: navbar}"></nav>
+
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1 text-primary"><i class="bi bi-journal-check"></i> Registro de Auditoría</h1>
+            <p class="text-muted mb-0">Eventos de autenticación, cambios de roles/permisos y accesos denegados</p>
+        </div>
+        <a th:href="@{/dashboard}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Volver</a>
+    </div>
+
+    <div class="card p-3 bg-white shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Fecha y Hora</th>
+                        <th>Evento</th>
+                        <th>Usuario</th>
+                        <th>Dirección IP</th>
+                        <th>Detalle</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="l : ${logs}">
+                        <td th:text="${l.id}">1</td>
+                        <td class="small text-muted" th:text="${#temporals.format(l.timestamp, 'dd/MM/yyyy HH:mm:ss')}">Timestamp</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${l.evento.name() == 'LOGIN_OK' ? 'bg-success' : (l.evento.name() == 'LOGIN_FAIL' ? 'bg-danger' : (l.evento.name() == 'ACCESS_DENIED_403' ? 'bg-warning text-dark' : 'bg-info text-dark'))}"
+                                  th:text="${l.evento.descripcion}">Evento</span>
+                        </td>
+                        <td><strong th:text="${l.username}">user</strong></td>
+                        <td><code th:text="${l.ipAddress}">127.0.0.1</code></td>
+                        <td class="small text-secondary" th:text="${l.detalle}">Detalle</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(logs)}">
+                        <td colspan="6" class="text-center py-4 text-muted">No se registran eventos de auditoría todavía.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>
