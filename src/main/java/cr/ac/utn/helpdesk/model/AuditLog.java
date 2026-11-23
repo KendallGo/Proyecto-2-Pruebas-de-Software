@@ -1,4 +1,4 @@
-package main.java.cr.ac.utn.helpdesk.model;
+package cr.ac.utn.helpdesk.model;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;

@@ -1,4 +1,4 @@
-package main.java.cr.ac.utn.helpdesk.service;
+package cr.ac.utn.helpdesk.service;
 
 import cr.ac.utn.helpdesk.model.AuditEventType;
 import cr.ac.utn.helpdesk.model.AuditLog;
